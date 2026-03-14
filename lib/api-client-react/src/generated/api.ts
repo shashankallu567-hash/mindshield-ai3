@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * MindShield AI API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -19,8 +19,14 @@ import type {
 import type {
   AnalyzeRequest,
   AnalyzeResponse,
+  ChatRequest,
+  ChatResponse,
   DashboardResponse,
+  FrameAnalyzeRequest,
+  FrameAnalyzeResponse,
+  GetSpotifyPlaylistParams,
   HealthStatus,
+  SpotifyPlaylistResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -33,7 +39,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -261,6 +266,281 @@ export function useGetDashboard<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Conversational AI that answers questions and provides solutions
+ */
+export const getChatWithAIUrl = () => {
+  return `/api/mindshield/chat`;
+};
+
+export const chatWithAI = async (
+  chatRequest: ChatRequest,
+  options?: RequestInit,
+): Promise<ChatResponse> => {
+  return customFetch<ChatResponse>(getChatWithAIUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(chatRequest),
+  });
+};
+
+export const getChatWithAIMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatWithAI>>,
+    TError,
+    { data: BodyType<ChatRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof chatWithAI>>,
+  TError,
+  { data: BodyType<ChatRequest> },
+  TContext
+> => {
+  const mutationKey = ["chatWithAI"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof chatWithAI>>,
+    { data: BodyType<ChatRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return chatWithAI(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChatWithAIMutationResult = NonNullable<
+  Awaited<ReturnType<typeof chatWithAI>>
+>;
+export type ChatWithAIMutationBody = BodyType<ChatRequest>;
+export type ChatWithAIMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Conversational AI that answers questions and provides solutions
+ */
+export const useChatWithAI = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatWithAI>>,
+    TError,
+    { data: BodyType<ChatRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof chatWithAI>>,
+  TError,
+  { data: BodyType<ChatRequest> },
+  TContext
+> => {
+  return useMutation(getChatWithAIMutationOptions(options));
+};
+
+/**
+ * @summary Analyze video frame for facial emotion detection
+ */
+export const getAnalyzeVideoFrameUrl = () => {
+  return `/api/mindshield/analyze-frame`;
+};
+
+export const analyzeVideoFrame = async (
+  frameAnalyzeRequest: FrameAnalyzeRequest,
+  options?: RequestInit,
+): Promise<FrameAnalyzeResponse> => {
+  return customFetch<FrameAnalyzeResponse>(getAnalyzeVideoFrameUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(frameAnalyzeRequest),
+  });
+};
+
+export const getAnalyzeVideoFrameMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeVideoFrame>>,
+    TError,
+    { data: BodyType<FrameAnalyzeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeVideoFrame>>,
+  TError,
+  { data: BodyType<FrameAnalyzeRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyzeVideoFrame"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeVideoFrame>>,
+    { data: BodyType<FrameAnalyzeRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeVideoFrame(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeVideoFrameMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeVideoFrame>>
+>;
+export type AnalyzeVideoFrameMutationBody = BodyType<FrameAnalyzeRequest>;
+export type AnalyzeVideoFrameMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyze video frame for facial emotion detection
+ */
+export const useAnalyzeVideoFrame = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeVideoFrame>>,
+    TError,
+    { data: BodyType<FrameAnalyzeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeVideoFrame>>,
+  TError,
+  { data: BodyType<FrameAnalyzeRequest> },
+  TContext
+> => {
+  return useMutation(getAnalyzeVideoFrameMutationOptions(options));
+};
+
+/**
+ * @summary Get Spotify playlist embed URL based on emotion
+ */
+export const getGetSpotifyPlaylistUrl = (params: GetSpotifyPlaylistParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/mindshield/spotify-playlist?${stringifiedParams}`
+    : `/api/mindshield/spotify-playlist`;
+};
+
+export const getSpotifyPlaylist = async (
+  params: GetSpotifyPlaylistParams,
+  options?: RequestInit,
+): Promise<SpotifyPlaylistResponse> => {
+  return customFetch<SpotifyPlaylistResponse>(
+    getGetSpotifyPlaylistUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetSpotifyPlaylistQueryKey = (
+  params?: GetSpotifyPlaylistParams,
+) => {
+  return [
+    `/api/mindshield/spotify-playlist`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetSpotifyPlaylistQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSpotifyPlaylist>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetSpotifyPlaylistParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSpotifyPlaylist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetSpotifyPlaylistQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSpotifyPlaylist>>
+  > = ({ signal }) => getSpotifyPlaylist(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSpotifyPlaylist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSpotifyPlaylistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSpotifyPlaylist>>
+>;
+export type GetSpotifyPlaylistQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get Spotify playlist embed URL based on emotion
+ */
+
+export function useGetSpotifyPlaylist<
+  TData = Awaited<ReturnType<typeof getSpotifyPlaylist>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetSpotifyPlaylistParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSpotifyPlaylist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSpotifyPlaylistQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -1,86 +1,82 @@
-# Workspace
+# MindShield AI — Emotional Wellness App
 
 ## Overview
+Full-stack emotional wellness platform with AI chat, voice input, video-based facial emotion detection, Spotify music recommendations by mood, burnout risk analysis, dashboard analytics, and stress relief games.
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Architecture
 
-## Stack
+### Frontend: `artifacts/mindshield/`
+- React + Vite + TypeScript
+- Routing: Wouter
+- State: TanStack Query
+- Animation: Framer Motion
+- Charts: Recharts
+- Dark theme with vibrant gradients (violet, cyan, pink)
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
-- **AI**: OpenAI via Replit AI Integrations (for emotion detection)
+### Backend: `artifacts/api-server/`
+- Express + TypeScript
+- OpenAI via Replit AI Integrations (`@workspace/integrations-openai-ai-server`)
+- Model: `gpt-4o-mini` for chat, emotion analysis, video frame analysis
+- Model: `gpt-4o-mini-transcribe` for audio transcription
 
-## Structure
+### Database
+- PostgreSQL via Drizzle ORM
+- Table: `emotion_records` (id, message, emotion, hiddenEmotion, burnoutRisk, confidence, timestamp)
 
-```text
-artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   ├── api-server/         # Express API server
-│   └── mindshield/         # MindShield AI frontend (React + Vite)
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   ├── db/                 # Drizzle ORM schema + DB connection
-│   └── integrations-openai-ai-server/ # OpenAI integration server lib
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, scripts)
-├── tsconfig.base.json      # Shared TS options
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
-```
+## API Routes (all at `/api/mindshield/`)
 
-## MindShield AI App
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/analyze` | Analyze text message for emotion |
+| POST | `/chat` | Conversational AI with emotion analysis |
+| POST | `/analyze-frame` | Facial emotion from base64 video frame |
+| GET | `/spotify-playlist?emotion=<e>` | Get Spotify playlist for emotion |
+| GET | `/dashboard` | Full emotional analytics & history |
+| POST | `/transcribe` | Audio transcription via Whisper |
 
-### Features
-- **Mind Chat** (`/`): Chatbot interface with real-time emotion detection and burnout risk
-- **Analytics** (`/dashboard`): Dashboard with stability score, emotion charts, history table
-- **Stress Relief** (`/games`): 3 mini games — Breathing Bubble, Calm Pop, Focus Dot
+## Pages
 
-### Emotion Detection
-- Uses OpenAI GPT-5-mini via Replit AI Integrations for primary detection
-- Falls back to keyword-based detection if AI is unavailable
-- Detects: joy, sadness, anger, fear, love, surprise, neutral
-- Hidden emotion detection for stress keywords
+- `/chat` — AI Voice Companion: text/voice input, emotion analysis, Spotify embed, conversational AI
+- `/video` — Video Emotion Detection: live camera feed, AI frame analysis every 4s
+- `/dashboard` — Analytics: stability score, burnout level, emotion charts, history
+- `/games` — Stress Relief: Breathing exercise, Calm Pop, Focus Dot
 
-### Burnout Risk
-- HIGH: fear, sadness, anger
-- MEDIUM: neutral
-- LOW: joy, love, surprise
+## Key Features
 
-### API Endpoints
-- `POST /api/mindshield/analyze` — analyze message, returns emotion + burnout risk
-- `GET /api/mindshield/dashboard` — returns emotion history and analytics
+### AI Voice Chat (`Chat.tsx`)
+- Voice input via browser SpeechRecognition API
+- Conversational AI that actually answers user questions (not just detects emotion)
+- Emotion badges with confidence %, burnout risk indicator
+- Spotify playlist auto-suggested based on detected emotion
+- Read-aloud button for AI responses (browser TTS)
 
-### Database Schema
-- `emotion_records` table: id, message, emotion, hidden_emotion, burnout_risk, confidence, timestamp
+### Video Emotion Detection (`VideoDetect.tsx`)
+- Live camera feed via `getUserMedia`
+- Frame captured every 4s → base64 JPEG → backend GPT-4o-mini vision
+- Scanning overlay animation with corner brackets
+- Real-time emotion overlay on video
+- Detection history panel
 
-## TypeScript & Composite Projects
+### Dashboard (`Dashboard.tsx`)
+- Stability score with radial chart
+- Dominant emotion display
+- Burnout risk level (HIGH/MEDIUM/LOW)
+- 7-day wellness bar chart
+- Emotion distribution pie chart
+- Confidence timeline (line chart)
+- Sortable history table
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references.
+### Spotify Integration
+- No OAuth needed — public playlist iframes
+- Playlists mapped per emotion in `mindshield.ts`
+- Emotions: joy, sadness, anger, fear, love, surprise, neutral
 
-- **Always typecheck from the root** — run `pnpm run typecheck`
-- Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-- Push DB schema: `pnpm --filter @workspace/db run push`
+## Generated Code (do not edit manually)
+- `lib/api-spec/openapi.yaml` — API schema
+- `lib/api-zod/src/generated/` — Zod validation schemas
+- `lib/api-client-react/src/generated/` — React Query hooks
 
-## Packages
-
-### `artifacts/mindshield` (`@workspace/mindshield`)
-React + Vite frontend. Routes: `/` (chat), `/dashboard`, `/games`. Uses recharts for charts, framer-motion for animations.
-
-### `artifacts/api-server` (`@workspace/api-server`)
-Express 5 API server. Routes in `src/routes/`. Uses `@workspace/api-zod` for validation and `@workspace/db` for persistence.
-
-### `lib/db` (`@workspace/db`)
-Database layer using Drizzle ORM with PostgreSQL.
-
-### `lib/integrations-openai-ai-server` (`@workspace/integrations-openai-ai-server`)
-OpenAI client configured for Replit AI Integrations proxy.
+## Environment Variables
+- `DATABASE_URL` — PostgreSQL connection
+- `AI_INTEGRATIONS_OPENAI_BASE_URL` — Replit AI proxy URL
+- `AI_INTEGRATIONS_OPENAI_API_KEY` — Replit AI key

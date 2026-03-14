@@ -3,12 +3,11 @@
  * Do not edit manually.
  * Api
  * MindShield AI API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -48,4 +47,72 @@ export const GetDashboardResponse = zod.object({
   stabilityScore: zod.number(),
   dominantEmotion: zod.string(),
   burnoutLevel: zod.string(),
+  weeklyTrend: zod.array(
+    zod.object({
+      date: zod.string(),
+      score: zod.number(),
+      count: zod.number(),
+    }),
+  ),
+  emotionBreakdown: zod.array(
+    zod.object({
+      emotion: zod.string(),
+      count: zod.number(),
+      percentage: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Conversational AI that answers questions and provides solutions
+ */
+export const ChatWithAIBody = zod.object({
+  message: zod.string(),
+  history: zod
+    .array(
+      zod.object({
+        role: zod.string(),
+        content: zod.string(),
+      }),
+    )
+    .optional(),
+});
+
+export const ChatWithAIResponse = zod.object({
+  reply: zod.string(),
+  emotion: zod.string(),
+  hiddenEmotion: zod.string(),
+  burnoutRisk: zod.string(),
+  confidence: zod.number(),
+  spotifyPlaylistId: zod.string(),
+});
+
+/**
+ * @summary Analyze video frame for facial emotion detection
+ */
+export const AnalyzeVideoFrameBody = zod.object({
+  imageBase64: zod
+    .string()
+    .describe("Base64-encoded JPEG image from video frame"),
+});
+
+export const AnalyzeVideoFrameResponse = zod.object({
+  emotion: zod.string(),
+  confidence: zod.number(),
+  description: zod.string(),
+  burnoutRisk: zod.string(),
+});
+
+/**
+ * @summary Get Spotify playlist embed URL based on emotion
+ */
+export const GetSpotifyPlaylistQueryParams = zod.object({
+  emotion: zod.coerce.string(),
+});
+
+export const GetSpotifyPlaylistResponse = zod.object({
+  playlistId: zod.string(),
+  playlistName: zod.string(),
+  embedUrl: zod.string(),
+  emotion: zod.string(),
 });

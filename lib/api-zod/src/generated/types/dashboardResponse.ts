@@ -3,13 +3,17 @@
  * Do not edit manually.
  * Api
  * MindShield AI API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
+import type { EmotionBreakpoint } from "./emotionBreakpoint";
 import type { EmotionRecord } from "./emotionRecord";
+import type { TrendPoint } from "./trendPoint";
 
 export interface DashboardResponse {
   history: EmotionRecord[];
   stabilityScore: number;
   dominantEmotion: string;
   burnoutLevel: string;
+  weeklyTrend: TrendPoint[];
+  emotionBreakdown: EmotionBreakpoint[];
 }

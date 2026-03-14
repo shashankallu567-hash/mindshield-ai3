@@ -1,13 +1,13 @@
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-
 import { Layout } from "@/components/Layout";
 import Chat from "@/pages/Chat";
 import Dashboard from "@/pages/Dashboard";
 import Games from "@/pages/Games";
+import VideoDetect from "@/pages/VideoDetect";
+import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
@@ -15,10 +15,11 @@ function Router() {
   return (
     <Layout>
       <Switch>
-        <Route path="/" component={() => <Redirect to="/chat" />} />
+        <Route path="/" component={Chat} />
         <Route path="/chat" component={Chat} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/games" component={Games} />
+        <Route path="/video" component={VideoDetect} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

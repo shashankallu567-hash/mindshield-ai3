@@ -123,7 +123,7 @@ function detectEmotionFromKeywords(text: string): { emotion: Emotion; confidence
 // AI-powered emotion detection using OpenAI via Replit integration
 async function detectEmotionWithAI(message: string): Promise<{ emotion: Emotion; confidence: number }> {
   const response = await openai.chat.completions.create({
-    model: "gpt-5-mini",
+    model: "gpt-4o-mini",
     messages: [
       {
         role: "system",

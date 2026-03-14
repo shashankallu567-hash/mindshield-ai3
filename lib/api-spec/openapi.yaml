@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: MindShield AI API specification
 servers:
   - url: /api
@@ -17,7 +17,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -55,6 +54,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardResponse"
+  /mindshield/chat:
+    post:
+      operationId: chatWithAI
+      tags: [mindshield]
+      summary: Conversational AI that answers questions and provides solutions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: AI chat response with emotion analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+  /mindshield/analyze-frame:
+    post:
+      operationId: analyzeVideoFrame
+      tags: [mindshield]
+      summary: Analyze video frame for facial emotion detection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FrameAnalyzeRequest"
+      responses:
+        "200":
+          description: Facial emotion from video frame
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FrameAnalyzeResponse"
+  /mindshield/spotify-playlist:
+    get:
+      operationId: getSpotifyPlaylist
+      tags: [mindshield]
+      summary: Get Spotify playlist embed URL based on emotion
+      parameters:
+        - name: emotion
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Spotify playlist info for the emotion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotifyPlaylistResponse"
 components:
   schemas:
     HealthStatus:
@@ -90,6 +143,49 @@ components:
         - burnoutRisk
         - wellnessSuggestion
         - confidence
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+      required:
+        - message
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+        content:
+          type: string
+      required:
+        - role
+        - content
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        emotion:
+          type: string
+        hiddenEmotion:
+          type: string
+        burnoutRisk:
+          type: string
+        confidence:
+          type: number
+        spotifyPlaylistId:
+          type: string
+      required:
+        - reply
+        - emotion
+        - hiddenEmotion
+        - burnoutRisk
+        - confidence
+        - spotifyPlaylistId
     EmotionRecord:
       type: object
       properties:
@@ -128,8 +224,84 @@ components:
           type: string
         burnoutLevel:
           type: string
+        weeklyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        emotionBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmotionBreakpoint"
       required:
         - history
         - stabilityScore
         - dominantEmotion
         - burnoutLevel
+        - weeklyTrend
+        - emotionBreakdown
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        score:
+          type: number
+        count:
+          type: integer
+      required:
+        - date
+        - score
+        - count
+    EmotionBreakpoint:
+      type: object
+      properties:
+        emotion:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - emotion
+        - count
+        - percentage
+    FrameAnalyzeRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded JPEG image from video frame
+      required:
+        - imageBase64
+    FrameAnalyzeResponse:
+      type: object
+      properties:
+        emotion:
+          type: string
+        confidence:
+          type: number
+        description:
+          type: string
+        burnoutRisk:
+          type: string
+      required:
+        - emotion
+        - confidence
+        - description
+        - burnoutRisk
+    SpotifyPlaylistResponse:
+      type: object
+      properties:
+        playlistId:
+          type: string
+        playlistName:
+          type: string
+        embedUrl:
+          type: string
+        emotion:
+          type: string
+      required:
+        - playlistId
+        - playlistName
+        - embedUrl
+        - emotion

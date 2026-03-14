@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * MindShield AI API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -21,6 +21,25 @@ export interface AnalyzeResponse {
   confidence: number;
 }
 
+export interface ChatMessage {
+  role: string;
+  content: string;
+}
+
+export interface ChatRequest {
+  message: string;
+  history?: ChatMessage[];
+}
+
+export interface ChatResponse {
+  reply: string;
+  emotion: string;
+  hiddenEmotion: string;
+  burnoutRisk: string;
+  confidence: number;
+  spotifyPlaylistId: string;
+}
+
 export interface EmotionRecord {
   id: number;
   message: string;
@@ -31,9 +50,46 @@ export interface EmotionRecord {
   timestamp: string;
 }
 
+export interface TrendPoint {
+  date: string;
+  score: number;
+  count: number;
+}
+
+export interface EmotionBreakpoint {
+  emotion: string;
+  count: number;
+  percentage: number;
+}
+
 export interface DashboardResponse {
   history: EmotionRecord[];
   stabilityScore: number;
   dominantEmotion: string;
   burnoutLevel: string;
+  weeklyTrend: TrendPoint[];
+  emotionBreakdown: EmotionBreakpoint[];
 }
+
+export interface FrameAnalyzeRequest {
+  /** Base64-encoded JPEG image from video frame */
+  imageBase64: string;
+}
+
+export interface FrameAnalyzeResponse {
+  emotion: string;
+  confidence: number;
+  description: string;
+  burnoutRisk: string;
+}
+
+export interface SpotifyPlaylistResponse {
+  playlistId: string;
+  playlistName: string;
+  embedUrl: string;
+  emotion: string;
+}
+
+export type GetSpotifyPlaylistParams = {
+  emotion: string;
+};

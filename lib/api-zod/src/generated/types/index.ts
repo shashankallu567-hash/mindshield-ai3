@@ -3,11 +3,20 @@
  * Do not edit manually.
  * Api
  * MindShield AI API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from "./analyzeRequest";
 export * from "./analyzeResponse";
+export * from "./chatMessage";
+export * from "./chatRequest";
+export * from "./chatResponse";
 export * from "./dashboardResponse";
+export * from "./emotionBreakpoint";
 export * from "./emotionRecord";
+export * from "./frameAnalyzeRequest";
+export * from "./frameAnalyzeResponse";
+export * from "./getSpotifyPlaylistParams";
 export * from "./healthStatus";
+export * from "./spotifyPlaylistResponse";
+export * from "./trendPoint";
