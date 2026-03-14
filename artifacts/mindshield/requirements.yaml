@@ -1,0 +1,19 @@
+packages:
+  "recharts": "For the emotional history and distribution charts on the dashboard"
+  "framer-motion": "For fluid UI animations and the stress-relief mini-games"
+  "date-fns": "For formatting timestamps on the dashboard"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes"
+
+images:
+  - path: "artifacts/mindshield/public/images/mindshield-hero.png"
+    description: "Abstract, calming, fluid mesh gradient in deep purples and soft blues with a glowing ethereal aura, conveying mental clarity and protection. Very dark and premium aesthetic."
+    aspect_ratio: "16:9"
+  - path: "artifacts/mindshield/public/images/ai-avatar.png"
+    description: "A minimal, modern, glowing abstract geometric shape representing a calm AI assistant, set against a dark transparent background. Colors should be soft neon cyan and purple."
+    aspect_ratio: "1:1"
+
+notes:
+  - Using React Query hooks from @workspace/api-client-react
+  - Simulating a full-page layout with Sidebar and top nav
+  - Implementing custom highly interactive mini-games for the /games route

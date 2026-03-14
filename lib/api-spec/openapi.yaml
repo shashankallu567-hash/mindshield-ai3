@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MindShield AI API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: mindshield
+    description: MindShield emotion analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /mindshield/analyze:
+    post:
+      operationId: analyzeMessage
+      tags: [mindshield]
+      summary: Analyze message for emotion and burnout risk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Emotion analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResponse"
+  /mindshield/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [mindshield]
+      summary: Get emotional history for dashboard
+      responses:
+        "200":
+          description: Emotional history and analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +64,72 @@ components:
           type: string
       required:
         - status
-
+    AnalyzeRequest:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+    AnalyzeResponse:
+      type: object
+      properties:
+        emotion:
+          type: string
+        hiddenEmotion:
+          type: string
+        burnoutRisk:
+          type: string
+        wellnessSuggestion:
+          type: string
+        confidence:
+          type: number
+      required:
+        - emotion
+        - hiddenEmotion
+        - burnoutRisk
+        - wellnessSuggestion
+        - confidence
+    EmotionRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        emotion:
+          type: string
+        hiddenEmotion:
+          type: string
+        burnoutRisk:
+          type: string
+        confidence:
+          type: number
+        timestamp:
+          type: string
+      required:
+        - id
+        - message
+        - emotion
+        - hiddenEmotion
+        - burnoutRisk
+        - confidence
+        - timestamp
+    DashboardResponse:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmotionRecord"
+        stabilityScore:
+          type: number
+        dominantEmotion:
+          type: string
+        burnoutLevel:
+          type: string
+      required:
+        - history
+        - stabilityScore
+        - dominantEmotion
+        - burnoutLevel

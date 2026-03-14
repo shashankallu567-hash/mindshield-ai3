@@ -1,0 +1,253 @@
+Build a full-stack hackathon project called **MindShield AI – Predictive Emotional Guardian**.
+
+Goal:
+Create an AI system that analyzes user chat messages, detects emotions, identifies hidden emotional stress, predicts burnout risk, stores results in MongoDB, and displays emotional analytics on a dashboard. The app should also include **simple stress-relief mini games**.
+
+Tech Stack:
+
+Frontend: Next.js + TailwindCSS
+Backend: Python FastAPI
+AI Model: HuggingFace Transformers
+Model Name: j-hartmann/emotion-english-distilroberta-base
+Database: MongoDB Atlas
+Charts: Chart.js
+
+---
+
+PROJECT FEATURES
+
+1. Chatbot Interface
+   Users can type messages to an AI chatbot.
+
+2. Emotion Detection
+   Use HuggingFace transformer model to detect emotions from text.
+
+Emotion classes:
+joy
+sadness
+anger
+fear
+love
+surprise
+
+3. Silent Emotion Detection
+   Detect hidden stress using keywords.
+
+Example:
+Input → "I'm fine but very tired"
+
+Output →
+emotion: neutral
+hidden_emotion: possible stress
+
+Keywords to check:
+tired
+burned out
+overwhelmed
+exhausted
+can't handle
+stressed
+
+4. Burnout Risk Prediction
+
+Rules:
+
+fear / sadness / anger → HIGH burnout risk
+neutral → MEDIUM risk
+joy / love → LOW risk
+
+5. Emotional Dashboard
+
+Display:
+
+• Emotional Stability Score
+• Burnout Risk Level
+• Emotion Timeline Graph
+• Emotion Distribution Chart
+• AI wellness suggestions
+
+6. Data Storage (MongoDB Atlas)
+
+Store:
+
+message
+emotion
+hidden_emotion
+burnout_risk
+timestamp
+
+---
+
+BACKEND REQUIREMENTS (FastAPI)
+
+Create APIs:
+
+GET /
+
+Returns:
+"MindShield AI Backend Running"
+
+POST /analyze
+
+Input JSON:
+
+{
+"message": "user text"
+}
+
+Process:
+
+• Detect emotion using HuggingFace model
+• Detect hidden stress using keyword logic
+• Predict burnout risk
+• Store results in MongoDB
+
+Response Example:
+
+{
+"emotion": "sadness",
+"hidden_emotion": "possible stress",
+"burnout_risk": "HIGH"
+}
+
+GET /dashboard
+
+Return stored emotional history for charts.
+
+Example:
+
+{
+"history": [
+{
+"message": "I feel tired",
+"emotion": "sadness",
+"burnout_risk": "HIGH"
+}
+]
+}
+
+---
+
+FRONTEND REQUIREMENTS
+
+Create 3 pages.
+
+Page 1: /chat
+
+Features:
+
+• chatbot UI
+• input box for user message
+• send message to /analyze API
+• display emotion result
+• show burnout risk warning
+• show AI wellness suggestion
+
+Page 2: /dashboard
+
+Display:
+
+• emotional stability score
+• burnout risk indicator
+• emotion timeline graph using Chart.js
+• emotion distribution chart
+
+Page 3: /games
+
+Add stress relief mini games:
+
+1. Breathing Bubble Game
+   A circle expands and contracts to guide inhale and exhale breathing.
+
+2. Calm Bubble Click Game
+   Floating bubbles appear and the user clicks them to increase calm score.
+
+3. Focus Dot Mindfulness Game
+   A moving dot appears on screen and the user follows it to practice focus.
+
+---
+
+PROJECT FOLDER STRUCTURE
+
+mindshield-ai/
+
+backend/
+main.py
+emotion_detector.py
+stress_detector.py
+burnout_predictor.py
+database.py
+requirements.txt
+
+frontend/
+pages/
+chat.js
+dashboard.js
+games.js
+
+components/
+ChatBox.js
+EmotionCard.js
+RiskIndicator.js
+EmotionChart.js
+
+models/
+
+dataset/
+
+---
+
+INSTALLATION
+
+Install backend dependencies:
+
+pip install fastapi uvicorn transformers torch pymongo python-dotenv
+
+Run backend server:
+
+uvicorn main:app --reload
+
+Server runs on:
+
+http://localhost:8000
+
+---
+
+MONGODB ATLAS CONNECTION
+
+Create a MongoDB Atlas cluster.
+
+Connection example:
+
+mongodb+srv://username:password@cluster.mongodb.net/mindshield
+
+Use PyMongo to connect and store chat data.
+
+---
+
+FRONTEND SETUP
+
+Create Next.js project:
+
+npx create-next-app frontend
+
+Install packages:
+
+npm install axios chart.js react-chartjs-2 tailwindcss
+
+Use Axios to connect to FastAPI APIs.
+
+---
+
+CODE REQUIREMENTS
+
+Include:
+
+• clean folder structure
+• comments explaining each file
+• example API requests
+• working chatbot UI
+• working dashboard charts
+• working stress relief games
+
+The final result should be a **working hackathon prototype** demonstrating AI emotion detection, burnout prediction, emotional analytics dashboard, and stress relief tools.
